@@ -26,17 +26,18 @@ Morphy는 App Store가 아니라 웹에서 DMG로 배포한다. 문서 변환 �
 security find-identity -v -p codesigning
 ```
 
-### 2. 공증용 앱 암호를 키체인에 저장
+### 2. 공증용 App Store Connect API 키를 키체인에 저장
 
-1. appleid.apple.com → 로그인 및 보안 → **앱 암호**에서 새 암호를 만든다.
-2. 다음 명령을 한 번 실행한다. 이메일, 팀 ID, 앱 암호를 입력한다. 키체인에 `morphy-notary`라는 이름으로 저장된다.
+1. App Store Connect → 사용자 및 액세스 → 통합 → App Store Connect API → **팀 키**에서 키를 만든다. 액세스는 "제품 개발"(예전 이름 Developer)이면 된다.
+2. `.p8` 파일을 내려받는다. 한 번만 받을 수 있으니 바로 `~/.morphy-signing/`에 옮기고 권한을 600으로 둔다. 키 ID와, 같은 화면 위쪽의 Issuer ID를 적어 둔다.
+3. 다음 명령을 한 번 실행한다. 키체인에 `morphy-notary`라는 이름으로 저장된다.
 
 ```bash
-xcrun notarytool store-credentials morphy-notary --apple-id "<Apple ID 이메일>" --team-id "<팀 ID>"
+xcrun notarytool store-credentials morphy-notary --key ~/.morphy-signing/AuthKey_<키 ID>.p8 --key-id "<키 ID>" --issuer "<Issuer ID>"
 ```
 
-- 팀 ID는 Developer ID 인증서 이름 끝 괄호 안에 있는 값이다.
-- 앱 암호는 터미널 프롬프트에 직접 입력한다. 채팅이나 파일에 적지 않는다.
+- 확인: `xcrun notarytool history --keychain-profile morphy-notary`가 오류 없이 끝나야 한다.
+- `.p8` 파일은 저장소에 넣지 않는다. 잃어버리면 그 키를 무효화하고 새로 만든다.
 
 ## 배포할 때마다
 
